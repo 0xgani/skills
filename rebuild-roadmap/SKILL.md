@@ -1,9 +1,9 @@
 ---
-name: deslop-codebase
+name: rebuild-roadmap
 description: Turn a vibe-coded prototype into a Markdown roadmap for rebuilding the app from scratch. Use when someone wants to extract existing features, workflows, commands, REST endpoints, and key code blocks without changing the app.
 ---
 
-# Deslop Codebase
+# Rebuild Roadmap
 
 Document what the prototype does so someone rebuilding it can understand and verify one feature at a time. Stop once the roadmap is complete.
 
