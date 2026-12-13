@@ -15,3 +15,7 @@ With the skill installed, open the project you want to rebuild and ask your codi
 You can also focus on one part of the project:
 
 > Use $rebuild-roadmap to trace the checkout flow, including payment webhooks and failed payments.
+
+## License
+
+[MIT](LICENSE) © 2026 [Gani](https://github.com/0xgani)
