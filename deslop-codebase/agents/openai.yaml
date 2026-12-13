@@ -1,0 +1,3 @@
+interface:
+  display_name: "Deslop Codebase"
+  short_description: "Extract a feature roadmap for a clean rebuild"
