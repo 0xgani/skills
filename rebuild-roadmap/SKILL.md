@@ -97,10 +97,9 @@ Keep all HTTP contracts in human-readable Markdown (do not switch to OpenAPI YAM
 1. **Document shared conventions once:** Put auth transport, standard request/response headers (`Host`, `Authorization`, `Content-Type`, `Cache-Control`, security headers), pagination rules, empty collection envelope, and shared error responses (`400`, `401`, `403`, `404`, `413`, `422`, `500`) in one shared subsection at the start of Section 6.
 2. **Omit repeated headers:** Inside per-endpoint `http` blocks, include only the request/status line, endpoint-specific headers (such as `X-Device-Key`, `Location`, `Content-Disposition`, `Set-Cookie`), and body.
 3. **Skip fenced blocks for bodyless requests:** If a request has no body and no custom headers, write it as a single inline line (e.g., `` `GET /api/v1/cars?status=available&page=1` ``) instead of a fenced block.
-4. **Inline trivial JSON responses:** Put one-line bodies like `{ "data": null }`, `{ "data": [] }`, or `{ "data": { "id": 14 } }` directly in the endpoint's status table instead of creating a fenced block for each one.
-5. **Deduplicate large payloads:** Show each resource's full canonical JSON payload once (typically on `GET /:id` or in a short resource-shape block for that group). On list, create, or permission-restricted variants, link to the canonical shape and state only added, omitted, or permission-gated fields.
-6. **Use full `http` blocks where they help:** Always show valid, indented JSON/form bodies (no comments or ellipses) for non-trivial POST/PUT payloads, rich responses, redirects, file downloads (headers + binary description), and endpoint-specific errors.
-7. **Clean-slate vs. compatibility:** In clean-slate mode, present consistent contracts and note legacy wire quirks (mismatched date formats, wrong status codes, doc mismatches) in Section 8. In compatibility mode, document exact legacy quirks verbatim.
+4. **Deduplicate large payloads:** Show each resource's full canonical JSON payload once (typically on `GET /:id` or in a short resource-shape block for that group). On list, create, or permission-restricted variants, link to the canonical shape and state only added, omitted, or permission-gated fields.
+5. **Use full `http` blocks where they help:** Always show valid, indented JSON/form bodies (no comments or ellipses) for non-trivial POST/PUT payloads, rich responses, redirects, file downloads (headers + binary description), and endpoint-specific errors.
+6. **Clean-slate vs. compatibility:** In clean-slate mode, present consistent contracts and note legacy wire quirks (mismatched date formats, wrong status codes, doc mismatches) in Section 8. In compatibility mode, document exact legacy quirks verbatim.
 
 ## Review and deliver
 
