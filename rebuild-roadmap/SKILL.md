@@ -1,108 +1,112 @@
 ---
 name: rebuild-roadmap
-description: Create a stack-independent Markdown specification for rebuilding an existing backend from scratch. Use for a whole project or a single feature when the reader needs business rules, permissions, database schema, REST API contracts, background jobs, and integrations.
+description: Create a single-file, anti-slop, stack-independent Markdown roadmap for rebuilding an existing (or vibe-coded) backend from scratch. Preserves real business intent, domain invariants, phased build order, readable Markdown HTTP contracts, and an explicit fix/simplify/drop audit without anchoring the reader to legacy schema or prototype slop.
 ---
 
 # Rebuild Roadmap
 
-Write one backend specification for an engineer who knows the business requirements only through this document and may choose any language or framework. Explain what each operation allows, what it returns, and what changes permanently.
+Write one human-readable, anti-slop backend rebuild roadmap for an engineer who may choose any language, database, or framework. Preserve real business intent, domain invariants, math, and edge cases while exposing and discarding prototype slop (leaky schemas, dead code, redundant abstractions, and accidental bugs).
+
+## Choose the mode
+
+- **Clean-slate rebuild (default):** Focus on business intent, a conceptual domain model, clean HTTP contracts, and an explicit list of old-app defects and quirks *not* to copy.
+- **Compatibility mode (opt-in only):** Use only when the user explicitly requires drop-in wire compatibility for existing external clients or direct migration/restore from existing databases or backups. Add a concise **Legacy Compatibility Appendix** for exact legacy storage constraints and wire quirks instead of polluting the main design.
 
 ## Inspect the project privately
 
 - Work read-only. Do not run project scripts, start services, call APIs, or change data. Use supplied runtime observations as additional evidence.
-- Inventory backend capabilities within the requested scope. Inspect registered endpoints, internal operations, access policies, command definitions, package scripts, jobs, events, imports, and integrations. Include capabilities even when no client calls them.
-- Cross-check entry points against callers. Flag unmatched calls, disabled features, stubs, mock data, and missing checks. Distinguish unreachable behavior from operations that have no known caller.
-- Follow each trigger through authorization, validation, calculations, storage, and response handling. Check shared rules, early exits, transaction boundaries, and error mappings.
-- For HTTP, trace the mounted route through middleware, handlers, serializers, response wrappers, and shared error mappings. Compare the actual server contract with caller expectations. Report discrepancies in terms of backend behavior.
-- Reconcile schema definitions, migrations, constraints, and actual reads and writes. Check whether a value is stored, computed on demand, or supplied by another system.
-- Use client code privately to discover candidate rules. Verify each one against the backend. If only the client checks a business condition, describe the intended rule under gaps and state that the backend does not enforce it. If enforcement is uncertain, say so.
-- Distinguish implemented behavior from tests, documentation, stubs, and supplied observations. Describe conflicts and unknowns where they affect a result. Never invent a result or present static inspection as runtime verification. Redact sensitive values with clear placeholders.
+- Read setup docs, package scripts, and dev seed scripts so you can tell the engineer how to boot and explore the existing app locally (dev/sample accounts only; never include real secrets or personal data).
+- Inventory all backend capabilities within scope: HTTP routes, internal operations, access policies, CLI commands, scheduled/lazy jobs, imports/exports, and external integrations.
+- Cross-check entry points against callers. Separate active capabilities from unreachable code, no-caller operations, stubs, and mock data.
+- Trace each operation through authentication, authorization, validation, calculations, state transitions, persistence, atomicity, concurrency, and error handling.
+- Check client code privately to find intended business rules. If only the client enforces a rule, record it under **Must fix** in Section 8 and state that the backend does not enforce it.
+- Separate **business intent** from **implementation accidents**. Never present an accidental bug, floating-point quirk, or vibe-coded schema flaw as a requirement.
+- Distinguish implemented behavior from tests, docs, stubs, and runtime observations. Never invent runtime behavior. Redact real credentials, tokens, private keys, and personal details with clear placeholders.
 
-Document the existing product. Leave new architecture, schemas, endpoints, permissions, and fixes to the engineer rebuilding it.
+## Write without slop
 
-## Write for the reader
+- Write like a senior engineer handing a clean design brief to a teammate, not an automated audit dump. Every line must earn its place.
+- Use active voice, named actors, one instruction per step, and short sentences (aim for under 25 words). Split complex conditions into bullet lists or short tables.
+- Use one term per domain concept and define technical terms at first use.
+- State shared rules once and link to them. Never repeat boilerplate across sections.
+- Include concrete worked examples for pricing, date/time boundaries, rounding, revenue splits, inventory valuation, and accounting entries (show inputs, calculation order, units, precision, and result).
+- Put a clear warning before every destructive operation or destructive HTTP example, naming what changes permanently.
+- State the static-inspection basis **once** in Section 2 (and once at the top of Section 6). Only tag individual examples as static vs. captured when the document mixes both.
+- Never pad simple CRUD into verbose subsections, never duplicate giant JSON payloads for minor variants, and never emit meta-disclaimers or prose-standard compliance footnotes.
 
-Apply [ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf) to the English prose.
+## Keep the roadmap stack-independent
 
-- Use complete sentences and active voice. Name the actor. Give one instruction per step.
-- Limit procedural sentences to 20 words and descriptive sentences to 25 words. Split complex conditions into lists.
-- Use one term for each concept. Define technical terms at first use. Check approved meanings, parts of speech, and forms against the STE dictionary when available. Apply the rules for technical nouns and verbs.
-- Keep exact database identifiers, field names, and HTTP examples separate from explanatory prose. Preserve quoted API messages verbatim, with sensitive values redacted.
-- Use numbered steps for sequences and short tables for comparisons. Split dense paragraphs and wide tables into smaller sections. Keep the details that affect behavior.
-
-## Keep the document independent of the original stack
-
-- Use plain language, consistent domain terms, and short examples. Name actors and business events. Describe processing order only when it affects behavior. For example, explain how concurrent purchases affect available stock without prescribing a database locking technique.
-- Exclude all frontend details, including screens, page routes, navigation, forms, components, rendering, client state, interaction steps, and display text or translations.
-- Omit source citations, repository paths, line numbers, code symbols, framework conventions, code excerpts, replacement code, and setup, build, test, or development commands. Apply this rule throughout, including the overview and gaps.
-- Preserve exact permission names, stored identifiers, enum values, and HTTP methods and paths. Explain rejection reasons in the feature's language. Omit raw exception text and internal parameter names.
-- Keep protocol details such as cookie attributes, redirect destinations, exact response messages, and server-side locale selection in the HTTP reference only. Include them when verified as part of the external contract.
-- State each shared rule once. Link to it from affected operations.
-- Put a clear warning before each destructive action, including destructive commands and HTTP examples. Explain which records or resources it can change permanently.
+- Describe business behavior, invariants, and consistency guarantees in plain language without prescribing a database engine, framework, locking syntax, or new architecture.
+- Exclude frontend internals (components, client state, styling, page layouts, translation files). Let Section 1's live-app walkthrough cover UI feel instead.
+- Omit source paths, line numbers, code symbols, code excerpts, and framework conventions everywhere **except** the single "Run the reference app" quick-start box in Section 1.
+- Preserve exact permission keys, status/enum names, and HTTP paths where they clarify the domain contract, without leaking internal parameter names or raw stack traces.
 
 ## Organize the roadmap
 
-Start with a short product summary and a linked table of contents covering every section, feature, and operation. Use unique link targets even when headings repeat. For a feature-specific request, include the shared rules, data, and contracts needed to reproduce that feature. Omit inapplicable sections. Distinguish confirmed absence from missing evidence.
+Write **one** portable Markdown file. Start with a 1-paragraph product summary and a **2-level Table of Contents** (sections and feature/resource groups only — never list every individual operation or endpoint in the TOC). Omit inapplicable sections for feature-scoped requests.
 
-1. **Product overview** — Explain capabilities, actors, scope, and the basis for the findings. Include a glossary of recurring domain terms. List shared business prerequisites in dependency order and explain why each matters.
-2. **Roles and permissions** — Describe authentication, session lifecycle, authorization, ownership, and access boundaries. Use a role matrix where useful.
-3. **Features and business rules** — Group operations by business goal. Number each feature and give each operation a descriptive subheading.
-4. **Database schema** — Explain what persists, how records relate, and how they change over time.
-5. **REST API and HTTP reference** — Cover all incoming backend endpoints, including webhooks and routes outside the main API prefix.
-6. **Background operations** — Describe triggers, schedules, time zones, inputs, effects, retries, duplicate handling, and failure recovery where established.
-7. **External integrations** — Describe each dependency's purpose, data exchanged, authentication, outbound calls, callbacks, and failure effects. Link incoming callbacks to the HTTP reference.
-8. **Known limitations** — Summarize conflicting rules, missing enforcement, suspected defects, and questions requiring runtime confirmation. Explain the business impact.
+1. **Start here: run the reference app** — Give the minimal local setup, start, and sample-seed commands (dev-only demo logins if present in the repo, clearly marked development-only) plus a 10–15 minute guided walkthrough of 4–6 end-to-end flows to click through. Remind the reader to use the live prototype for UX intuition and this roadmap for invisible rules, math, and boundaries.
+2. **Product overview and build plan** — Cover capabilities, actors, scope, glossary, and inspection basis (stated once). Include:
+   - **Phased build plan:** Group existing features into 3–4 dependency-ordered vertical slices (Phase 1 core usable loop → later phases → optional add-ons) with a small Mermaid dependency flowchart and a phase table showing what each phase unlocks end-to-end.
+   - **Core lifecycles:** Walk through 3–5 end-to-end backend journeys (5–8 numbered steps each) showing how operations connect across modules.
+3. **Domain model and data invariants** — Replace raw legacy database schemas with a clean conceptual model (see below).
+4. **Access control and security model** — Describe authentication, session lifecycle, authorization model, ownership/resource boundaries, and read-only/lockout gates. Flag over-engineered permission sprawl as simplification candidates in Section 8.
+5. **Business rules and feature workflows** — Start with **Shared domain rules** (currencies, precision, numbering, timezones, quotas, immutability, concurrency invariants), then group active features by business goal (see two-tier rules below). Quarantine dead/zero-caller operations in Section 8.
+6. **HTTP reference** — Document all active incoming backend endpoints in readable Markdown (see anti-bloat HTTP rules below), including routes outside the main API prefix and webhooks.
+7. **Background operations and external integrations** — Cover triggers, schedules, timezones, duplicate/retry handling, failure effects, and external dependencies (purpose, auth, payloads, failure impact). Explicitly list **confirmed absences** (e.g., no cron, no queue, no email/payment gateway) so the rebuilder does not invent scope.
+8. **Anti-slop audit: fix, simplify, and drop** — Group findings by concrete rebuild action and explain the business impact of each:
+   - **Must fix:** Security and authorization gaps, concurrency/atomicity races, pricing/accounting/math defects, client-only rules that must move to the backend, and fragile backup/upgrade paths.
+   - **Simplify:** Over-engineered permissions, redundant states/config blobs, duplicated mechanisms, and inconsistent wire conventions.
+   - **Drop:** Implemented operations with no known caller, unreachable branches, stubs, and unused flags/fields/env vars.
+   - **Verify at runtime:** Behaviors static inspection could not prove.
 
-### Describe each business operation
+### Describe the domain model (no legacy schema dumps)
 
-Use the following order where applicable. Combine outcomes, transitions, effects, and checks when one table can explain the same cases.
+Do **not** transcribe vibe-coded database tables, raw SQL column types, missing foreign keys, or accidental JSON blobs. Instead:
 
-- **Purpose and access** — Identify the goal, actor, exact permissions, and required starting state.
-- **Workflow** — Describe the main sequence from trigger to result. Specify required and optional inputs, defaults, and validation limits. Put alternative paths under outcomes.
-- **Business rules** — Explain decisions in plain language. Give worked examples for pricing, date calculations, inventory valuation, and accounting where relevant. Show inputs, calculation, and result with units, precision, rounding order, and boundary conditions.
-- **State transitions** — Use a table showing the initial state, triggering condition or action, and resulting state.
-- **Outcomes** — Cover every identifiable success, alternative, denial, and failure. For each condition, give the return value, business result, and next permitted action or recovery step. Keep separate conditions visible even when they produce the same message.
-- **Effects** — Tie created, updated, and deleted records, audit events, and notifications to their outcomes. Specify what commits or rolls back on failure and any guarantees under concurrent or repeated requests.
-- **Related contracts** — Link directly to affected schema entries and endpoint examples by method and full mounted path. Identify internal triggers without inventing HTTP endpoints.
-- **Verification** — Pair every condition with a concrete action and expected result, including persistent changes, edge cases, and denied actions. Reuse the outcomes table if it already supplies those checks.
+- Draw one conceptual **Mermaid `erDiagram`** showing core domain entities and their real cardinalities (omit technical clutter like counters or temporary helper tables unless central to a rule).
+- Group entities by business area. For each entity, describe concisely:
+  - What one record represents and its lifecycle (active/inactive, soft-delete, or append-only immutable).
+  - Essential attributes, natural identifiers/uniqueness rules, and required links to other entities.
+  - Snapshot or freezing rules (values copied at a lifecycle transition so later edits do not alter history).
+  - Hard data invariants: monetary units and precision, timezone/calendar semantics, retention/expiry, and baseline seed concepts required on a fresh install.
+- Only include exact legacy table/column definitions if **Compatibility mode** was explicitly requested.
 
-For example, express a verified lockout rule as “The fifth consecutive wrong password locks the account for 15 minutes. A correct password clears the failure count before device verification.” Use the inspected project's actual conditions and limits.
+### Describe business rules and operations (two-tier depth)
 
-For a product's public or operator-facing command-line interface, show exact commands and flags in fenced blocks. Describe inputs, outputs, exit status, and effects where known. For operations invoked through internal scripts or framework tools, describe only the business trigger and behavior. Describe other backend interfaces in their native terms, including the inputs, results, and failure conditions.
+Match detail to complexity so hard logic gets full rigor and routine CRUD stays compact:
 
-### Describe the database schema
+- **Tier 1 — Simple CRUD, lookups, toggles, and profile edits:** Summarize all routine operations within a feature in one compact table:
 
-Document every in-scope table or collection once, grouped by business area. Give its exact stored name, what one record represents, and links to the operations that maintain it. Include a relationship diagram when it clarifies complex relationships.
+  | Operation | Access | Key validation & rules | Permanent effects | Endpoint / trigger |
+  |---|---|---|---|---|
 
-Use a field table for each record type.
+- **Tier 2 — Stateful, financial, security-critical, or multi-step operations:** Give a dedicated subheading using only the bullets that apply:
+  - **Purpose and access:** Goal, actor, required permissions, and precondition state.
+  - **Workflow & rules:** Numbered sequence from trigger to result, defaults, limits, and worked examples for non-trivial calculations.
+  - **State transitions:** Compact table (initial state → trigger → resulting state) at the feature level when multiple operations share a lifecycle.
+  - **Outcomes & effects:** Table pairing each success, denial, and failure condition with its business result, persistent side effects (created/updated/reversed records, audit events, notifications), transaction/concurrency guarantees, and recovery/next action.
+  - **Verification:** Concrete test scenarios (inputs → expected result, state changes, and denied edge cases) for every non-trivial rule.
 
-| Stored field | Type and size or precision | Allows null | Default | Meaning and units |
-|---|---|---|---|---|
+Flag known defects inline right where a rule appears (e.g., `*(old-app defect — see [Section 8](#8-anti-slop-audit-fix-simplify-and-drop))*`) and state the intended business behavior clearly. Describe CLI or operator-facing commands only when they are real product/operator tools (exact flags, inputs, exit behavior, and destructive warnings).
 
-- Use portable type descriptions with exact storage semantics. Distinguish a missing default from a null default. For document stores, describe optional, nested, and repeated fields.
-- Identify primary and foreign keys, reference targets, cardinality, unique and composite constraints, indexes, checks, allowed values, and deletion or cascade rules. Distinguish database constraints from application checks.
-- Explain monetary precision, rounding, timestamp semantics, time zones, retention, expiry, and audit history where relevant. Describe atomic changes spanning multiple records under the operation responsible.
-- Separate computed results from stored fields. Never infer a column, constraint, or relationship solely from a response field or a naming convention. For incomplete schemas, list the known records and fields and mark unverified details as unknown.
+### Describe HTTP contracts in readable Markdown
 
-### Describe each HTTP contract
+Keep all HTTP contracts in human-readable Markdown (do not switch to OpenAPI YAML), while keeping them tight and scannable:
 
-Separate incoming endpoints from outbound calls. Give each method and full mounted path a heading. Place its examples there and link to the business operation and its effects. Document shared rules once and link them to the endpoints where they apply.
-
-1. Specify authentication, permissions, headers, cookies, path and query parameters, and body fields with types, required status, defaults, limits, and validation.
-2. Show a complete request in a fenced `http` block. Include the request line, relevant headers, and body when applicable. Explain which inputs, permissions, or record states cause each alternative.
-3. Map every supported condition to its status, response, and effects in a compact table. Include failures from shared handlers. Distinguish different results with the same status. List every known error code and message.
-4. Give each distinct response its own fenced `http` block, including successes, redirects, and errors. Include the status line, relevant headers, and actual body structure. Show identical shared responses once and link directly to them from each affected endpoint.
-5. Show empty and populated collections, pagination metadata, partial results, and permission-dependent fields where supported. Distinguish omitted fields, explicit `null`, and an empty body. For redirects, show the destination. For downloads, show the headers and describe the binary content outside the block.
-6. Label examples derived from static inspection separately from supplied runtime captures. If any part is unknown, label the example as partial and explain the gap.
-
-Use the actual media type. Preserve wrappers, nesting, and field types. Use representative values consistently across requests and responses. For JSON, show valid, indented documents without comments, ellipses, or field lists.
+1. **Document shared conventions once:** Put auth transport, standard request/response headers (`Host`, `Authorization`, `Content-Type`, `Cache-Control`, security headers), pagination rules, empty collection envelope, and shared error responses (`400`, `401`, `403`, `404`, `413`, `422`, `500`) in one shared subsection at the start of Section 6.
+2. **Omit repeated headers:** Inside per-endpoint `http` blocks, include only the request/status line, endpoint-specific headers (such as `X-Device-Key`, `Location`, `Content-Disposition`, `Set-Cookie`), and body.
+3. **Skip fenced blocks for bodyless requests:** If a request has no body and no custom headers, write it as a single inline line (e.g., `` `GET /api/v1/cars?status=available&page=1` ``) instead of a fenced block.
+4. **Inline trivial JSON responses:** Put one-line bodies like `{ "data": null }`, `{ "data": [] }`, or `{ "data": { "id": 14 } }` directly in the endpoint's status table instead of creating a fenced block for each one.
+5. **Deduplicate large payloads:** Show each resource's full canonical JSON payload once (typically on `GET /:id` or in a short resource-shape block for that group). On list, create, or permission-restricted variants, link to the canonical shape and state only added, omitted, or permission-gated fields.
+6. **Use full `http` blocks where they help:** Always show valid, indented JSON/form bodies (no comments or ellipses) for non-trivial POST/PUT payloads, rich responses, redirects, file downloads (headers + binary description), and endpoint-specific errors.
+7. **Clean-slate vs. compatibility:** In clean-slate mode, present consistent contracts and note legacy wire quirks (mismatched date formats, wrong status codes, doc mismatches) in Section 8. In compatibility mode, document exact legacy quirks verbatim.
 
 ## Review and deliver
 
-- Reconcile all entry points with the guide. Check each outcome against its condition, permissions, effects, next action, and verification step.
-- Match every HTTP operation to a request and every response variant to an example or an explicit evidence gap. Check that shared examples apply to each linked route.
-- Reconcile stored changes with the schema and HTTP examples with the documented inputs and outputs. Check links, redactions, and evidence gaps. Remove remaining frontend and source-level details.
-- Review sentence lengths, terminology, and readability. Disclose any incomplete ASD-STE100 review, including an unavailable dictionary. Do not claim full compliance without verification.
-- Save only `REBUILD-ROADMAP.md` in the project root unless the user specifies another path. For chat-only output or no file changes, return the full roadmap in chat and write nothing.
-- Overwrite an existing target only with explicit authorization. Otherwise choose the first available numbered filename in the same directory, such as `REBUILD-ROADMAP-2.md`.
-- After saving, briefly summarize the main capabilities in chat and link to the roadmap. Stop after delivery. Do not implement the rebuild or write tests.
+- Reconcile all active entry points, business rules, domain invariants, and HTTP routes against each other. Verify that every complex rule has a worked example or verification scenario, every dead operation is moved to Section 8, and every inline defect tag links cleanly to Section 8.
+- Scan for bloat: remove repeated headers, redundant JSON copies, repetitive static-inspection tags, legacy SQL column dumps (unless Compatibility mode), and remaining source-code details outside Section 1's quick-start box.
+- Verify all internal links, destructive warnings, and redactions.
+- Save **only** `REBUILD-ROADMAP.md` in the project root unless the user specifies another path. For chat-only output, return the roadmap in chat and write nothing.
+- Overwrite an existing file only with explicit authorization; otherwise pick the first available numbered filename (`REBUILD-ROADMAP-2.md`, etc.).
+- After saving, briefly summarize the phased build plan and key Section 8 findings in chat and link to the file. Stop after delivery — do not implement the rebuild or write tests.
