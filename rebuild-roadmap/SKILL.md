@@ -18,6 +18,16 @@ Write one backend specification for an engineer who knows the business requireme
 
 Document the existing product. Leave new architecture, schemas, endpoints, permissions, and fixes to the engineer rebuilding it.
 
+## Write for the reader
+
+Apply [ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf) to the English prose.
+
+- Use complete sentences and active voice. Name the actor. Give one instruction per step.
+- Limit procedural sentences to 20 words and descriptive sentences to 25 words. Split complex conditions into lists.
+- Use one term for each concept. Define technical terms at first use. Check approved meanings, parts of speech, and forms against the STE dictionary when available. Apply the rules for technical nouns and verbs.
+- Keep exact database identifiers, field names, and HTTP examples separate from explanatory prose. Preserve quoted API messages verbatim, with sensitive values redacted.
+- Use numbered steps for sequences and short tables for comparisons. Split dense paragraphs and wide tables into smaller sections. Keep the details that affect behavior.
+
 ## Keep the document independent of the original stack
 
 - Use plain language, consistent domain terms, and short examples. Name actors and business events. Describe processing order only when it affects behavior. For example, explain how concurrent purchases affect available stock without prescribing a database locking technique.
@@ -25,7 +35,7 @@ Document the existing product. Leave new architecture, schemas, endpoints, permi
 - Omit source citations, repository paths, line numbers, code symbols, framework conventions, code excerpts, replacement code, and setup, build, or development commands. Apply this rule throughout, including the overview and gaps.
 - Preserve exact permission names, stored identifiers, enum values, and HTTP methods and paths. Explain rejection reasons in the feature's language. Omit raw exception text and internal parameter names.
 - Keep protocol details such as cookie attributes, redirect destinations, exact response messages, and server-side locale selection in the HTTP reference only. Include them when verified as part of the external contract.
-- State each shared rule once. Link to it from affected operations. Use compact tables for comparisons and numbered steps only for meaningful sequences.
+- State each shared rule once. Link to it from affected operations.
 
 ## Organize the roadmap
 
@@ -77,6 +87,7 @@ Give each method and full mounted path a heading. Link to the business operation
 
 - Check each operation against the inventory. Verify that a reader can determine who may act, which conditions change the result, and what persists on each outcome.
 - Reconcile stored changes with the schema and HTTP examples with the documented inputs and outputs. Check links, redactions, and evidence gaps. Remove remaining frontend and source-level details.
+- Review sentence lengths, terminology, and readability. Disclose any incomplete ASD-STE100 review, including an unavailable dictionary. Do not claim full compliance without verification.
 - Save only `REBUILD-ROADMAP.md` in the project root unless the user specifies another path. For chat-only output or no file changes, return the full roadmap in chat and write nothing.
 - Overwrite an existing target only with explicit authorization. Otherwise choose the first available numbered filename in the same directory, such as `REBUILD-ROADMAP-2.md`.
 - After saving, briefly summarize the main capabilities in chat and link to the roadmap. Stop after delivery. Do not implement the rebuild or write tests.
